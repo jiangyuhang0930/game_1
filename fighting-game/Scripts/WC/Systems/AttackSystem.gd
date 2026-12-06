@@ -17,6 +17,40 @@ func initialize(grid: GridData, current_battle: Node) -> void:
 	grid_data = grid
 	battle = current_battle
 
+# Check whether a unit successfully dodges an attack.
+func try_dodge(
+	target: Unit,
+	attacker: Unit,
+	can_be_dodged: bool
+) -> bool:
+
+	# Skip dodge checks for attacks that can hit multiple units.
+	if not can_be_dodged:
+		return false
+
+	# Get the terrain under the target.
+	if not grid_data.has_cell(target.occupied_map_position):
+		return false
+
+	var cell := grid_data.get_cell_from_map(
+		target.occupied_map_position
+	)
+
+	if cell.terrain == null:
+		return false
+
+	# Get the dodge probability from the terrain.
+	var miss_chance: float = cell.terrain.get_miss_bonus()
+
+	if miss_chance <= 0.0:
+		return false
+
+	# Roll for a successful dodge.
+	if randf() < miss_chance:
+		target.play_dodge_reaction(attacker.global_position)
+		return true
+
+	return false
 
 # ------------------------------------------------------------------
 # Attack Range
@@ -153,14 +187,29 @@ func execute_attack(
 		attack_duration * 0.5
 	).timeout
 
-	# Trigger the hit at the attack midpoint.
-	for target in targets:
-		target.play_hit_reaction(hero.attack_damage)
+	# Determine whether this attack can be dodged.
+	var can_be_dodged: bool = (
+		hero.attack_type == Hero.AttackType.CLASSIC
+		or hero.attack_type == Hero.AttackType.RANGED
+	)
 
-	# Apply damage at the hit point.
+	# Track targets that successfully dodge.
+	var dodged_targets: Array[Enemy] = []
+
+	# Trigger hit reactions or dodge reactions at the attack midpoint.
+	for target in targets:
+		if try_dodge(target, hero, can_be_dodged):
+			dodged_targets.append(target)
+		else:
+			target.play_hit_reaction(hero.attack_damage)
+
+	# Apply damage only to targets that did not dodge.
 	var dead_targets: Array[Enemy] = []
 
 	for target in targets:
+		if target in dodged_targets:
+			continue
+
 		var target_died: bool = target.take_damage(hero.attack_damage)
 
 		if target_died:
@@ -236,11 +285,25 @@ func execute_enemy_attack(
 		attack_duration * 0.5
 	).timeout
 
-	# Trigger the hit at the attack midpoint.
-	target.play_hit_reaction(enemy.attack_damage)
+	# Determine whether this Enemy attack can be dodged.
+	var can_be_dodged: bool = (
+		enemy.attack_type == Enemy.AttackType.BASIC
+		or enemy.attack_type == Enemy.AttackType.BLINK_ATTACK
+	)
 
-	# Apply damage at the hit point.
-	var target_died: bool = target.take_damage(enemy.attack_damage)
+	# Check whether the target successfully dodges.
+	var target_dodged: bool = try_dodge(
+		target,
+		enemy,
+		can_be_dodged
+	)
+
+	# Apply the normal hit reaction and damage if the target does not dodge.
+	var target_died: bool = false
+
+	if not target_dodged:
+		target.play_hit_reaction(enemy.attack_damage)
+		target_died = target.take_damage(enemy.attack_damage)
 
 	# Wait for the attacker's animation to finish.
 	if enemy.sprite.is_playing():

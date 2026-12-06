@@ -273,6 +273,52 @@ func play_hit_reaction(amount: int) -> void:
 
 	# Return to idle after the hit reaction finishes.
 	play_animation("idle")
+	
+	# Play a dodge reaction by moving away from the attacker.
+func play_dodge_reaction(attacker_global_position: Vector2) -> void:
+
+	# Store the original visual position.
+	var original_position := visual_root.position
+
+	# Calculate the direction away from the attacker.
+	var away_direction := (
+		global_position - attacker_global_position
+	).normalized()
+
+	if away_direction == Vector2.ZERO:
+		return
+
+	# Convert the world direction into the unit's local coordinates.
+	var retreat_offset := (
+		to_local(global_position + away_direction * 6.0)
+		- to_local(global_position)
+	)
+
+	# Start the white flash and Miss effect.
+	flash_white()
+	show_miss_label()
+
+	# Move backward and then return to the original position.
+	var tween := create_tween()
+
+	tween.tween_property(
+		visual_root,
+		"position",
+		original_position + retreat_offset,
+		0.12
+	).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+	tween.tween_property(
+		visual_root,
+		"position",
+		original_position,
+		0.12
+	).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+	await tween.finished
+
+	# Restore the original visual position.
+	visual_root.position = original_position
 
 # Show a floating damage number above the unit.
 func show_damage_number(amount: int) -> void:
@@ -360,6 +406,86 @@ func flash_white() -> void:
 
 	# Restore the normal unit appearance.
 	update_grass_transparency()
+
+# Show a floating Miss label when the unit dodges an attack.
+func show_miss_label() -> void:
+	var miss_label := Label.new()
+
+	miss_label.text = "Miss"
+
+	# Get the ClickArea collision shape.
+	var collision_shape := click_area.get_node(
+		"CollisionShape2D"
+	) as CollisionShape2D
+
+	var rectangle_shape := collision_shape.shape as RectangleShape2D
+
+	# Get the collision shape center in Effects coordinates.
+	var shape_center := effects.to_local(
+		collision_shape.to_global(Vector2.ZERO)
+	)
+
+	# Get the top of the collision shape in Effects coordinates.
+	var shape_top := effects.to_local(
+		collision_shape.to_global(
+			Vector2(0.0, -rectangle_shape.size.y * 0.5)
+		)
+	)
+
+	# Keep the label at a consistent visual size.
+	miss_label.scale = Vector2(
+		1.0 / abs(scale.x),
+		1.0 / abs(scale.y)
+	)
+
+	# Configure the label appearance.
+	miss_label.modulate = Color.WHITE
+	miss_label.add_theme_font_size_override("font_size", 8)
+	miss_label.add_theme_color_override(
+		"font_outline_color",
+		Color.BLACK
+	)
+	miss_label.add_theme_constant_override(
+		"outline_size",
+		1
+	)
+
+	effects.add_child(miss_label)
+
+	# Calculate the label's actual dimensions.
+	miss_label.reset_size()
+
+	var displayed_label_width: float = (
+		miss_label.size.x * abs(miss_label.scale.x)
+	)
+
+	# Center the label above the collision shape.
+	miss_label.position = Vector2(
+		shape_center.x - displayed_label_width * 0.5,
+		shape_top.y - 15
+	)
+
+	# Move the label upward and fade it out.
+	var tween := create_tween()
+	tween.set_parallel(true)
+
+	tween.tween_property(
+		miss_label,
+		"position",
+		miss_label.position + Vector2(0, -24),
+		0.5
+	)
+
+	tween.tween_property(
+		miss_label,
+		"modulate:a",
+		0.0,
+		0.5
+	)
+
+	await tween.finished
+
+	miss_label.queue_free()
 
 # Face the target direction before attacking.
 func face_toward_map_position(target_map_position: Vector2i) -> void:
