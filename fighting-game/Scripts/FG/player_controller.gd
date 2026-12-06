@@ -10,8 +10,10 @@ class_name PlayerController
 @export var sword_slash_up : Sprite2D
 @export var sword_slash_down : Sprite2D
 @export var melee_recoil_force: float = 4000.0
+@export var enchantment : Sprite2D
 @onready var dash_cooldown = $Cooldowns/DashCooldown
 @onready var dash_i_cooldown = $Cooldowns/DashICooldown
+@onready var enchantment_timer = $Cooldowns/EnchantmentExpire
 @onready var got_hit_sound = $got_hit_sound
 @onready var got_hit_sound_metal = $got_hit_sound_metal
 var speed_multiplier = 30.0
@@ -29,6 +31,7 @@ var invinsible = false
 var hurt = false
 var is_dashing = false
 var big_hit = false
+var enchantment_blinking = false
 var attack_object_hit = []
 
 var hearts_list : Array[TextureRect]
@@ -57,19 +60,35 @@ func _input(event):
 			velocity.x = -1 * speed * speed_multiplier * 2.5
 		if dash_i_cooldown.is_stopped():
 			set_collision_layer_value(1, false)
-			set_collision_layer_value(2, true)
+			set_collision_layer_value(3, true)
 			set_collision_mask_value(1, false)
-			set_collision_mask_value(2, true)
+			set_collision_mask_value(3, true)
 			$PlayerAnimator/Sprite2D.modulate.a = 0.5
 			dash_i_cooldown.start()
 		await get_tree().create_timer(0.25).timeout
 		is_dashing = false
 		set_collision_layer_value(1, true)
-		set_collision_layer_value(2, false)
+		set_collision_layer_value(3, false)
 		set_collision_mask_value(1, true)
-		set_collision_mask_value(2, false)
+		set_collision_mask_value(3, false)
 		$PlayerAnimator/Sprite2D.modulate.a = 1
 		
+func print_scanned_layers() -> void:
+	var active_layers: Array[int] = []
+	
+	# Godot supports 32 collision layers (indexed 1 to 32)
+	for layer in range(1, 33):
+		if get_collision_mask_value(layer):
+			active_layers.append(layer)
+			
+	print("Scanning layers: ", active_layers)
+	
+func _process(_delta: float) -> void:
+	if enchantment.visible:
+		if enchantment_timer.time_left <= 2 && !enchantment_blinking:
+			blink(enchantment)
+			enchantment_blinking = true
+	#print_scanned_layers()
 
 func _physics_process(delta: float) -> void:
 		
@@ -85,6 +104,11 @@ func _physics_process(delta: float) -> void:
 	if is_dashing:
 		move_and_slide()
 		return
+		
+	if enchantment_timer.is_stopped():
+		big_hit = false
+		enchantment.visible = false
+		enchantment_blinking = false
 	
 	if Input.is_action_pressed("attack") and !is_attacking and !grounded:
 		is_attacking = true
@@ -170,3 +194,19 @@ func take_damage(sound : String):
 		got_hit_sound_metal.play()
 	else:
 		got_hit_sound.play()
+
+func blink(sprite: Sprite2D, duration: float = 2.0, blinks: int = 5) -> void:
+
+	var tween = create_tween()
+	var step_time = duration / (blinks * 2)
+	
+	for i in range(blinks):
+		# Fade out (or set visible = false)
+		tween.tween_property(sprite, "modulate:a", 0.0, step_time)
+		# Fade back in (or set visible = true)
+		tween.tween_property(sprite, "modulate:a", 1.0, step_time)
+		
+func add_enchantment():
+	big_hit = true
+	enchantment.visible = true
+	enchantment_timer.start()

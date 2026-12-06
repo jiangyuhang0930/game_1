@@ -33,6 +33,7 @@
 [ext_resource type="Texture2D" uid="uid://b3t7iwxjpl4" path="res://Art/FG/Knight/heart/Heart_Container.png" id="27_j2gsv"]
 [ext_resource type="AudioStream" uid="uid://cfdpxf32glv7s" path="res://Sound/undertale-attack-hit-sound-effect.mp3" id="32_itpjj"]
 [ext_resource type="AudioStream" uid="uid://be2c2cc5ewbc" path="res://Sound/metal-hit-2.mp3" id="33_7q8vp"]
+[ext_resource type="Texture2D" uid="uid://dgpbrt5smkggc" path="res://Art/FG/Knight/enchantment.png" id="34_3rqtu"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_tai8l"]
 size = Vector2(121, 151)
@@ -217,7 +218,7 @@ _data = {
 [sub_resource type="CompressedTexture2D" id="CompressedTexture2D_j2gsv"]
 load_path = "res://.godot/imported/Heart_Container.png-c9bc4cfbf24ef3bb8c6e7f5063a9db9a.ctex"
 
-[node name="Knight" type="CharacterBody2D" unique_id=828705993 node_paths=PackedStringArray("camera", "sword_slash_right", "sword_slash_left", "sword_slash_up", "sword_slash_down") groups=["player"]]
+[node name="Knight" type="CharacterBody2D" unique_id=828705993 node_paths=PackedStringArray("camera", "sword_slash_right", "sword_slash_left", "sword_slash_up", "sword_slash_down", "enchantment") groups=["player"]]
 collision_layer = 4
 collision_mask = 4
 script = ExtResource("1_tai8l")
@@ -228,6 +229,7 @@ sword_slash_right = NodePath("SwordSlashRight")
 sword_slash_left = NodePath("SwordSlashLeft")
 sword_slash_up = NodePath("SwordSlashUp")
 sword_slash_down = NodePath("SwordSlashDown")
+enchantment = NodePath("enchantment")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=986295408]
 position = Vector2(268, 171)
@@ -448,8 +450,19 @@ one_shot = true
 [node name="DashCooldown" type="Timer" parent="Cooldowns" unique_id=869704228]
 one_shot = true
 
+[node name="EnchantmentExpire" type="Timer" parent="Cooldowns" unique_id=1649831388]
+wait_time = 5.0
+one_shot = true
+
 [node name="got_hit_sound" type="AudioStreamPlayer2D" parent="." unique_id=1182964309]
 stream = ExtResource("32_itpjj")
 
 [node name="got_hit_sound_metal" type="AudioStreamPlayer2D" parent="." unique_id=1004725866]
 stream = ExtResource("33_7q8vp")
+
+[node name="enchantment" type="Sprite2D" parent="." unique_id=977063477]
+visible = false
+texture_filter = 1
+position = Vector2(258, 172.5)
+scale = Vector2(8.375, 7.906251)
+texture = ExtResource("34_3rqtu")

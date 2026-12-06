@@ -8,14 +8,17 @@ var dashing = false
 var dash_position : Vector2 = Vector2(-999, -999)
 var prev_dis
 var shielded = false
+var stunned = false
 @export var area_1 : Area2D
 @export var speed = 300
 @onready var shield_sound = $shield_sound
-@onready var dash_cooldown = $DashTimer
-@onready var dash_stop_timer = $DashStopTimer
-@onready var spikeball_cooldown = $SpikeballTimer
+@onready var dash_cooldown = $Timers/DashTimer
+@onready var dash_stop_timer = $Timers/DashStopTimer
+@onready var spikeball_cooldown = $Timers/SpikeballTimer
 @onready var hit_sound = $AudioStreamPlayer2D
 @onready var shield_sprite = $shield
+@onready var shield_timer = $Timers/ShieldTimer
+@onready var stun_timer = $Timers/StunTimer
 
 func _ready() -> void:
 	sprite = $Sprite2D
@@ -26,14 +29,23 @@ func _ready() -> void:
 
 
 func _process(_delta):
+	if stun_timer.is_stopped():
+		stunned = false
+	if stunned:
+		return
+	
 	if spikeball_cooldown.is_stopped():
 		#if instance != null:
 			#instance.queue_free()
 		shoot_spikeball()
 		spikeball_cooldown.start()
-		
+
 	if health == 0:
 		queue_free()
+		
+	if shield_timer.is_stopped() and health <= 15:
+		shielding()
+	
 	var touching_objects = area_1.get_overlapping_bodies()
 	for body in touching_objects:
 		if body.name == "Knight":
@@ -57,19 +69,27 @@ func _on_area_2d_area_entered(area: Area2D) -> void:
 	if area.is_in_group("slash") and !shielded:
 		if self not in player.attack_object_hit:
 			player.attack_object_hit.append(self)
-			
 			player.apply_knockback(player.melee_recoil_force)
 			health -= 1
 
-			if health == 10:
+			if health == 15:
 				shielding()
 			if !hit_sound.playing:
 				hit_sound.play()
-	elif area.is_in_group("slash") and shielded:
-		shield_sound.play()
+	elif area.is_in_group("slash") and shielded: 
+		if player.big_hit:
+			shielding_break()
+			get_stunned()
+			player.big_hit = false
+			player.enchantment.visible = false
+		else:
+			shield_sound.play()
 		
 	
 func _physics_process(_delta: float) -> void:
+
+	if stunned:
+		return
 
 	if dash_cooldown.is_stopped() and !dashing:
 		dashing = true
@@ -102,7 +122,7 @@ func _physics_process(_delta: float) -> void:
 		else:
 			move_and_slide()
 			return
-
+	print(1)
 	# Get direction vector towards the player
 	var direction: Vector2 = global_position.direction_to(player.global_position + Vector2(50, 0))
 	# Set velocity and move
@@ -132,6 +152,18 @@ func shoot_spikeball():
 func shielding():
 	shielded = true
 	shield_sprite.visible = true
+	
+func shielding_break():
+	shielded = false
+	shield_sprite.visible = false
+	shield_timer.start()
+	
+func get_stunned():
+	stunned = true
+	dashing = false
+	stun_timer.start()
+	print("here")
+	
 
 #func _on_area_2d_body_entered(body: Node2D) -> void:
 	#if body.name == 'Knight':

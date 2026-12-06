@@ -74,6 +74,31 @@ _data = {
 script = ExtResource("1_qtr51")
 area_1 = NodePath("Area2D")
 
+[node name="Timers" type="Node2D" parent="CharacterBody2D" unique_id=1973500018]
+
+[node name="DashTimer" type="Timer" parent="CharacterBody2D/Timers" unique_id=1137505019]
+wait_time = 5.0
+one_shot = true
+autostart = true
+
+[node name="SpikeballTimer" type="Timer" parent="CharacterBody2D/Timers" unique_id=1777515037]
+wait_time = 3.026
+one_shot = true
+autostart = true
+
+[node name="DashStopTimer" type="Timer" parent="CharacterBody2D/Timers" unique_id=1908858399]
+wait_time = 2.5
+one_shot = true
+autostart = true
+
+[node name="ShieldTimer" type="Timer" parent="CharacterBody2D/Timers" unique_id=1741503211]
+wait_time = 5.264
+one_shot = true
+
+[node name="StunTimer" type="Timer" parent="CharacterBody2D/Timers" unique_id=103343904]
+wait_time = 1.586
+one_shot = true
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D" unique_id=1829733210]
 position = Vector2(92.71876, 115)
 scale = Vector2(1.0000001, 1)
@@ -100,21 +125,6 @@ shape = SubResource("RectangleShape2D_2685o")
 root_node = NodePath("../..")
 libraries/ = SubResource("AnimationLibrary_d2rol")
 autoplay = &"idle"
-
-[node name="DashTimer" type="Timer" parent="CharacterBody2D" unique_id=1137505019]
-wait_time = 5.0
-one_shot = true
-autostart = true
-
-[node name="SpikeballTimer" type="Timer" parent="CharacterBody2D" unique_id=1777515037]
-wait_time = 3.026
-one_shot = true
-autostart = true
-
-[node name="DashStopTimer" type="Timer" parent="CharacterBody2D" unique_id=1908858399]
-wait_time = 2.5
-one_shot = true
-autostart = true
 
 [node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="CharacterBody2D" unique_id=1772354080]
 stream = ExtResource("3_3ab2n")
