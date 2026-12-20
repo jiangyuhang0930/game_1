@@ -25,6 +25,17 @@ func _ready() -> void:
 	player = get_tree().get_first_node_in_group("player")
 	dash_stop_timer.paused = true
 	
+	if FGManager.knight_position != Vector2(0, 0) and \
+		FGManager.enemy_position != Vector2(0, 0):
+		position = FGManager.enemy_position
+		
+	if FGManager.spikeball_positions != []:
+		for i in FGManager.spikeball_positions.size():
+			var instance = spikeball.instantiate()
+			get_tree().current_scene.add_child.call_deferred(instance)
+			instance.global_position = FGManager.spikeball_positions[i]
+			instance.linear_velocity = FGManager.spikeball_velocities[i]
+	
 
 
 
@@ -122,7 +133,7 @@ func _physics_process(_delta: float) -> void:
 		else:
 			move_and_slide()
 			return
-	print(1)
+
 	# Get direction vector towards the player
 	var direction: Vector2 = global_position.direction_to(player.global_position + Vector2(50, 0))
 	# Set velocity and move
@@ -162,7 +173,7 @@ func get_stunned():
 	stunned = true
 	dashing = false
 	stun_timer.start()
-	print("here")
+
 	
 
 #func _on_area_2d_body_entered(body: Node2D) -> void:

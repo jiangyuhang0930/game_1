@@ -17,6 +17,11 @@ run/main_scene="uid://5c647muia24l"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 config/icon="res://icon.svg"
 
+[autoload]
+
+FGManager="*uid://2jvuya6s7ww8"
+FGBGM1="*uid://tl5sx0ns6sy7"
+
 [display]
 
 window/size/viewport_width=1100
@@ -26,6 +31,7 @@ window/size/viewport_height=700
 
 boundary=""
 player=""
+game_manager=""
 
 [input]
 
@@ -82,6 +88,11 @@ up={
 down={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":83,"key_label":0,"unicode":115,"location":0,"echo":false,"script":null)
+]
+}
+test={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":51,"key_label":0,"unicode":51,"location":0,"echo":false,"script":null)
 ]
 }
 

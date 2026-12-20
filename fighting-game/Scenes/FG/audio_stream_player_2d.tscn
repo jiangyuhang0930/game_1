@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://tl5sx0ns6sy7"]
+
+[ext_resource type="AudioStream" uid="uid://blk80yx7fm5ic" path="res://Sound/MEGALOVANIA.mp3" id="1_8dsef"]
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" unique_id=114773365]
+stream = ExtResource("1_8dsef")
+autoplay = true

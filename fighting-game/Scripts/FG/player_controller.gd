@@ -11,6 +11,7 @@ class_name PlayerController
 @export var sword_slash_down : Sprite2D
 @export var melee_recoil_force: float = 4000.0
 @export var enchantment : Sprite2D
+
 @onready var dash_cooldown = $Cooldowns/DashCooldown
 @onready var dash_i_cooldown = $Cooldowns/DashICooldown
 @onready var enchantment_timer = $Cooldowns/EnchantmentExpire
@@ -24,6 +25,7 @@ var curr_sword_slash
 var external_force = 0
 var knockback_direction : String
 
+
 var is_attacking = false
 var facing_right = true
 var grounded = false
@@ -35,21 +37,30 @@ var enchantment_blinking = false
 var attack_object_hit = []
 
 var hearts_list : Array[TextureRect]
+var saved = false
 
 func _ready():
 	var hearts_parent = $HealthBar/HealthBarContainer
 	for child in hearts_parent.get_children():
 		hearts_list.append(child)
-	
+		
+	if FGManager.knight_position != Vector2(0, 0) and \
+		FGManager.enemy_position != Vector2(0, 0):
+		position = FGManager.knight_position
+		health = FGManager.player_health
+		update_hearts_container()
+		
+
+
 
 func _input(event):
 	# Handle jump.
 	if event.is_action_pressed("jump") and (is_on_floor() or jump_charges > 0):
 		jump_charges -= 1
 		velocity.y = jump_power * jump_multiplier
-	
-	if event.is_action_pressed("switch_wc"):
-		get_tree().change_scene_to_file("res://Scenes/WC/Battle/battle.tscn")
+	if event.is_action_pressed("test"):
+		get_tree().change_scene_to_file("res://Scenes/FG/stage_1.tscn")
+
 		
 	if event.is_action_pressed("dash") and dash_cooldown.is_stopped():
 		dash_cooldown.start()
@@ -91,7 +102,7 @@ func _process(_delta: float) -> void:
 	#print_scanned_layers()
 
 func _physics_process(delta: float) -> void:
-		
+
 	if health == 0:
 		get_tree().quit()
 	

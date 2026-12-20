@@ -1,4 +1,5 @@
 extends RigidBody2D
+class_name Spikeball
 
 var player
 var hp = 2
