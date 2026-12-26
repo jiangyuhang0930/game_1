@@ -17,6 +17,7 @@ var current_map_position: Vector2i = Vector2i(-999999, -999999)
 @onready var deployment_manager: DeploymentManager = $Managers/DeploymentManager
 @onready var pathfinding: Pathfinding = $Managers/Pathfinding
 @onready var attack_system: AttackSystem = $Managers/AttackSystem
+@onready var save_manager: WCSaveManager = $Managers/WCSaveManager
 
 @onready var unit_info_panel: UnitInfoPanel = $UI/UnitInfoPanel
 @onready var end_turn_button: Button = $UI/EndTurnButton
@@ -51,6 +52,9 @@ enum BattlePhase {
 
 # The current phase of the battle.
 var current_phase: BattlePhase = BattlePhase.DEPLOYMENT
+
+# Current battle round.
+var round_count: int = 1
 
 # Currently selected unit during the hero action phase.
 var selected_unit: Unit = null
@@ -241,6 +245,51 @@ func remove_dead_unit(unit: Unit) -> void:
 
 	# Remove the unit from the scene.
 	unit.queue_free()
+
+
+# Collect all current battle data for saving.
+func build_save_data() -> Dictionary:
+
+	var hero_data: Array[Dictionary] = []
+	var enemy_data: Array[Dictionary] = []
+
+	# Collect all Hero data.
+	for hero in heroes:
+		hero_data.append(hero.get_save_data())
+
+	# Collect all Enemy data.
+	for enemy in enemies:
+		enemy_data.append(enemy.get_save_data())
+
+	# Get the current scene path.
+	var current_scene := get_tree().current_scene
+	var level_scene: String = ""
+
+	if current_scene != null:
+		level_scene = current_scene.scene_file_path
+
+	# Build the complete save dictionary.
+	var save_data: Dictionary = {
+		"version": 1,
+		"roundCount": round_count,
+		"state": current_phase,
+		"levelScene": level_scene,
+		"heroes": hero_data,
+		"enemies": enemy_data
+	}
+
+	return save_data
+
+
+# Save the current battle state.
+func save_game() -> void:
+
+	var save_data := build_save_data()
+
+	var success := save_manager.save_data(save_data)
+
+	if success:
+		print("Battle save completed.")
 
 
 # Check whether the battle has ended.
@@ -447,6 +496,7 @@ func end_enemy_turn() -> void:
 	if current_phase != BattlePhase.ENEMY_TURN:
 		return
 
+	round_count += 1
 	start_hero_turn()
 
 
@@ -1037,6 +1087,14 @@ func _input(event: InputEvent) -> void:
 	if is_unit_attacking:
 		get_viewport().set_input_as_handled()
 		return
+	
+	# Save the current battle when pressing 6.
+	if event is InputEventKey:
+		if event.pressed and not event.echo:
+			if event.keycode == KEY_6 or event.keycode == KEY_KP_6:
+				save_game()
+				get_viewport().set_input_as_handled()
+				return
 
 	if not event.is_action_pressed("right_click"):
 		return

@@ -678,3 +678,23 @@ func take_damage(amount: int) -> bool:
 	print(unit_name, " HP: ", current_hp)
 
 	return current_hp <= 0
+
+
+# Return the unit's current data for saving.
+func get_save_data() -> Dictionary:
+	var unit_type: String = get_script().get_global_name()
+
+	return {
+		"type": unit_type,
+		"row": map_position.y,
+		"col": map_position.x,
+		"curHp": current_hp,
+		"facing": sign(visual_root.scale.x),
+		"hasMoved": has_moved,
+		"hasAttacked": has_attacked,
+		"canUndoMove": can_undo_move,
+		"previousRow": previous_map_position.y,
+		"previousCol": previous_map_position.x,
+		"previousFacing": previous_facing_scale_x,
+		"debuffs": []
+	}
